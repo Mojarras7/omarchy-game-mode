@@ -1,5 +1,5 @@
 #!/bin/bash
-# Omarchy Game Mode — Optional CLI, Hyprland rules & keybindings installer
+# Omarchy Game Mode — CLI, Hyprland rules & keybindings installer
 set -e
 
 BIN_DIR="$HOME/.local/bin"
@@ -19,8 +19,16 @@ if [[ -f "$HYPRLAND_LUA" ]]; then
     cat <<'EOF' >> "$HYPRLAND_LUA"
 
 -- Dedicated gaming special workspace rules:
+o.window({ class = "^gamescope$" }, { workspace = "special:gaming", fullscreen = true, idle_inhibit = "always" })
 o.window({ class = "steam", title = "Steam Big Picture Mode" }, { workspace = "special:gaming", fullscreen = true, idle_inhibit = "always" })
 o.window({ class = "^steam_app_.*$" }, { workspace = "special:gaming", idle_inhibit = "always" })
+
+-- Keep Steam Big Picture Mode fullscreen whenever it regains focus (e.g. after closing a game)
+hl.on("window.active", function(win)
+  if win and win.class == "steam" and win.title == "Steam Big Picture Mode" and not win.fullscreen then
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "set" }))
+  end
+end)
 
 -- Keep the top bar in sync if you leave special:gaming via any workspace key (e.g. Super+1)
 local gaming_active_file = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/omarchy/game-mode/active"
